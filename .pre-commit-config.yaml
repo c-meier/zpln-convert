@@ -1,0 +1,31 @@
+# The hooks run the tools of the project's environment (uv.lock), so that the
+# versions are the same here, in CI and in the editor. Install them with
+#   uv run pre-commit install
+# and run them on every file with
+#   uv run pre-commit run --all-files
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock in step with pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types: [python]
+      - id: ty
+        name: ty
+        # The whole project: a type error can come from a file not changed
+        entry: uv run --frozen ty check
+        language: system
+        types: [python]
+        pass_filenames: false

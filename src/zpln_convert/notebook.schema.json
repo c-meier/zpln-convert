@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zeppelin notebook (zpln-convert YAML)",
+  "description": "The source of an Apache Zeppelin notebook, converted to a .zpln file with zpln-convert to-zpln. See https://github.com/c-meier/zpln-convert",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "notebook": {
+      "description": "What Zeppelin stores about the notebook itself. Optional.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The notebook name. Default: from the -o file name, --name, else the input file name.",
+          "type": ["string", "null"]
+        },
+        "id": {
+          "description": "The notebook id, usually 9 uppercase letters or digits. Default: derived from the name.",
+          "type": ["string", "null"]
+        },
+        "defaultInterpreterGroup": {
+          "description": "The interpreter of the paragraphs without a %line. Default: spark.",
+          "type": ["string", "null"]
+        },
+        "version": {
+          "description": "The Zeppelin version, as a string (quote it: '0.12'). Default: 0.10.1.",
+          "type": ["string", "null"]
+        },
+        "config": {
+          "description": "Zeppelin's notebook settings, copied as is. Default: {isZeppelinNotebookCronEnable: false}.",
+          "type": ["object", "null"]
+        }
+      }
+    },
+    "cells": {
+      "description": "The cells, in order: each becomes a paragraph.",
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/cell" }
+    }
+  },
+  "$defs": {
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "The interpreter, written %type at the start of the paragraph (none for spark). Default: spark.",
+          "anyOf": [
+            {
+              "enum": ["md", "spark", "spark.sql", "sh", "pyspark", "r", "text", "flink", "flink.ssql", "flink.conf", "angular"]
+            },
+            { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.]*$" },
+            { "type": "null" }
+          ]
+        },
+        "code": {
+          "description": "The code of the paragraph, without its %type line. Markdown cells are rendered in the .zpln.",
+          "type": ["string", "null"]
+        },
+        "title": {
+          "description": "The title shown above the paragraph. Optional.",
+          "type": ["string", "null"]
+        },
+        "enabled": {
+          "description": "Whether the paragraph can be run. Default: true.",
+          "type": "boolean"
+        },
+        "colWidth": {
+          "description": "The width of the paragraph, in columns of Zeppelin's 12-column grid. Default: 12.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "fontSize": {
+          "description": "The font size of the editor. Default: 9.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "id": {
+          "description": "The paragraph id, kept in the .zpln. Give one so that it stays the same when cells move (git merges match paragraphs by id). Default: derived from the notebook id and the position of the cell.",
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

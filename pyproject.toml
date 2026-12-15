@@ -1,0 +1,79 @@
+[project]
+name = "zpln-convert"
+version = "0.1.0"
+description = "Convert Apache Zeppelin notebooks to and from YAML, export them to Markdown, and merge them in git"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# Exact versions: uvx and `uv tool install` ignore uv.lock, so this is what
+# pins them for the users. Dependabot proposes the updates.
+dependencies = [
+    "markdown==3.11.4",
+    "pyyaml==6.0.5",
+]
+
+[project.scripts]
+zpln-convert = "zpln_convert.cli:main"
+zpln-merge = "zpln_convert.merge_cli:main"
+
+[project.urls]
+Repository = "https://github.com/c-meier/zpln-convert"
+Changelog = "https://github.com/c-meier/zpln-convert/blob/master/CHANGELOG.md"
+
+# Pinned by uv.lock
+[dependency-groups]
+dev = [
+    "jsonschema",
+    "pre-commit",
+    "pytest",
+    "ruff",
+    "ty",
+    "types-jsonschema",
+    "types-markdown",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # likely bugs
+    "UP",       # syntax of the supported Python versions
+    "SIM",      # simpler code
+    "C4",       # comprehensions
+    "PT",       # pytest style
+    "PTH",      # pathlib
+    "RUF",      # ruff's own
+    "D",        # docstrings of the public interface
+    "ANN",      # type hints everywhere (ty checks them, but does not require them)
+]
+
+# Any is the type of the .zpln JSON values, on purpose (see note.py)
+ignore = ["ANN401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.terminal]
+# A warning (a possibly unbound name, an unused ignore comment...) fails the check too
+error-on-warning = true
