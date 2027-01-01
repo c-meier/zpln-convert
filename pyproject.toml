@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 # Exact versions: uvx and `uv tool install` ignore uv.lock, so this is what
 # pins them for the users. Dependabot proposes the updates.
 dependencies = [
-    "markdown==3.11.4",
+    "markdown==3.11.5",
     "pyyaml==6.0.5",
 ]
 
